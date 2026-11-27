@@ -70,7 +70,12 @@ fun ConvertScreen(
                 )
             } catch (_: Exception) {}
             HapticHelper.performHaptic(view, HapticType.LIGHT, true)
-            viewModel.selectPdf(uri)
+            val mimeType = context.contentResolver.getType(uri) ?: ""
+            if (mimeType.startsWith("image/")) {
+                viewModel.selectImages(listOf(uri))
+            } else {
+                viewModel.selectPdf(uri)
+            }
         }
     }
 

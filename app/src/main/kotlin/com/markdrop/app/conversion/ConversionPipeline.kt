@@ -289,8 +289,9 @@ class ConversionPipeline(
 
                 val pageDuration = System.currentTimeMillis() - pageStart
 
-                // Persist page result row immediately
+                // Persist page result row immediately (reuse existing row id on retry to avoid duplicates)
                 val pageEntity = PageResultEntity(
+                    id = existing?.id ?: 0L,
                     jobId = jobId,
                     pageIndex = pageIndex,
                     status = pageStatus,
@@ -314,7 +315,7 @@ class ConversionPipeline(
 
             val stripEnabled = app.settingsRepository.stripHeaderFooterEnabledFlow.first()
             val cleanedPages = if (stripEnabled && !isAiMode) HeaderFooterCleaner.cleanPages(rawPages) else rawPages
-            val finalMarkdown = Assembler.assemble(cleanedPages)
+            val finalMarkdown = Assembler.assemble(cleanedPages, pagesToProcess.map { it + 1 })
 
             val duration = System.currentTimeMillis() - startTime
             val hasErrors = allResults.any { it.status == "FAILED" || it.status == "FALLBACK" }

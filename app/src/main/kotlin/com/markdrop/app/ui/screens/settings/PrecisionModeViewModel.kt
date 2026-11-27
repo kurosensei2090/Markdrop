@@ -7,9 +7,11 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.markdrop.app.data.settings.SettingsRepository
 import com.markdrop.app.model.*
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
 class PrecisionModeViewModel(
@@ -39,16 +41,19 @@ class PrecisionModeViewModel(
     val verificationMessage: StateFlow<String?> = _verificationMessage.asStateFlow()
 
     init {
+        @OptIn(ExperimentalCoroutinesApi::class)
         viewModelScope.launch {
-            settingsRepository.conversionSettingsFlow.collect { settings ->
-                val modelId = settings.precisionModelId ?: DefaultModelManifest.DEFAULT.modelId
-                val model = DefaultModelManifest.getModelById(modelId) ?: DefaultModelManifest.DEFAULT
-                _selectedModel.value = model
-                modelManager.checkLocalModel(model)
-                settingsRepository.isLocalModelVerified(modelId).collect { verified ->
+            settingsRepository.conversionSettingsFlow
+                .flatMapLatest { settings ->
+                    val modelId = settings.precisionModelId ?: DefaultModelManifest.DEFAULT.modelId
+                    val model = DefaultModelManifest.getModelById(modelId) ?: DefaultModelManifest.DEFAULT
+                    _selectedModel.value = model
+                    modelManager.checkLocalModel(model)
+                    settingsRepository.isLocalModelVerified(modelId)
+                }
+                .collect { verified ->
                     _isModelVerified.value = verified
                 }
-            }
         }
         viewModelScope.launch {
             modelManager.downloadState.collect { state ->

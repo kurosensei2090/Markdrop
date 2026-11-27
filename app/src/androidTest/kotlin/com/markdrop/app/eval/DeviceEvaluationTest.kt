@@ -77,17 +77,15 @@ class DeviceEvaluationTest {
 
         val pdfUri = Uri.fromFile(pdfFile)
         val ocrEngine = MlKitOcrEngine()
-        val renderer = PdfPageRenderer.open(context, pdfUri)
-        assertNotNull("PdfPageRenderer must open scanned PDF", renderer)
+        val renderer = PdfPageRenderer(context, pdfUri)
 
         val pageInputs = mutableListOf<PageInput>()
 
-        renderer!!.use { pdfRenderer ->
+        renderer.use { pdfRenderer ->
             ocrEngine.use { engine ->
                 for (pageIdx in 0 until pdfRenderer.pageCount) {
                     val bitmap = pdfRenderer.renderPageToBitmap(pageIdx, targetDpi = 200, isOcrMode = true)
-                    assertNotNull("Rendered bitmap must not be null", bitmap)
-                    val ocrResult = engine.processImage(bitmap!!, pageIdx)
+                    val ocrResult = engine.processImage(bitmap, pageIdx)
                     val layoutPage = LayoutToMarkdown.fromOcrPageResult(ocrResult)
                     pageInputs.add(PageInput(pageNumber = pageIdx + 1, layoutPage = layoutPage))
                 }

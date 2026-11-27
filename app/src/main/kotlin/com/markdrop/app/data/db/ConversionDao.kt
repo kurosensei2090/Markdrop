@@ -27,10 +27,10 @@ interface ConversionDao {
     @Query("SELECT * FROM conversions WHERE status NOT IN ('DONE', 'FAILED', 'CANCELLED') ORDER BY createdAt ASC")
     fun getActiveQueueFlow(): Flow<List<ConversionEntity>>
 
-    @Query("SELECT * FROM conversions WHERE status = 'DONE' ORDER BY completedAt DESC")
+    @Query("SELECT * FROM conversions WHERE status IN ('DONE', 'PARTIAL') ORDER BY completedAt DESC")
     fun getCompletedFlow(): Flow<List<ConversionEntity>>
 
-    @Query("SELECT * FROM conversions WHERE status = 'DONE' AND fileName LIKE '%' || :query || '%' ORDER BY completedAt DESC")
+    @Query("SELECT * FROM conversions WHERE status IN ('DONE', 'PARTIAL') AND fileName LIKE '%' || :query || '%' ORDER BY completedAt DESC")
     fun searchCompletedFlow(query: String): Flow<List<ConversionEntity>>
 
     @Query("SELECT * FROM conversions ORDER BY createdAt DESC")

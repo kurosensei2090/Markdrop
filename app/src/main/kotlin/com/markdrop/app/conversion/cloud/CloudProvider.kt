@@ -29,11 +29,11 @@ enum class CloudProvider(
     ANTHROPIC(
         displayName = "Anthropic Claude",
         keyPageUrl = "https://console.anthropic.com/settings/keys",
-        defaultModel = "claude-sonnet-5-5",
+        defaultModel = "claude-3-7-sonnet-20250219",
         availableModels = listOf(
-            "claude-sonnet-5-5",
-            "claude-haiku-5-5",
-            "claude-opus-5-5"
+            "claude-3-7-sonnet-20250219",
+            "claude-3-5-sonnet-20241022",
+            "claude-3-5-haiku-20241022"
         )
     ),
     OPENROUTER(
@@ -43,8 +43,8 @@ enum class CloudProvider(
         availableModels = listOf(
             "google/gemini-2.5-flash",
             "google/gemini-2.5-pro",
-            "anthropic/claude-sonnet-5.5",
-            "anthropic/claude-haiku-5.5",
+            "anthropic/claude-3.7-sonnet",
+            "anthropic/claude-3.5-haiku",
             "openai/gpt-4o-mini",
             "openai/gpt-4o"
         )
